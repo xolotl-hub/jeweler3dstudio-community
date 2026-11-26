@@ -19,6 +19,7 @@ def get_rect_positions(
     user_angle_deg: float = 45.0,
     rad_prong: float = 0.25,
     tip_type: str = "DOME",
+    auto_v_sharp: bool = False,
 ) -> List[ProngPosition]:
     """Generates corner and side prong placements for rectangular and cut-corner stones."""
     a = max(0.2, dim_x / 2.0)
@@ -41,32 +42,61 @@ def get_rect_positions(
         ( corner_x, -corner_y,  _SQRT2_INV, -_SQRT2_INV),  # Bottom-Right
     ]
 
-    # Additional side points for 6 or 8 prongs
+    # Side points distribution tailored for elongated emeralds/baguettes
     side_points = []
-    if count >= 6:
-        if b >= a:
-            # Longer in Y: place side prongs on left and right
-            side_points.extend([
-                ( a, 0.0,  1.0, 0.0),
-                (-a, 0.0, -1.0, 0.0),
-            ])
-        else:
-            # Longer in X: place side prongs on top and bottom
-            side_points.extend([
-                (0.0,  b, 0.0,  1.0),
-                (0.0, -b, 0.0, -1.0),
-            ])
+    is_longer_y = (b >= a)
+    long_half = b if is_longer_y else a
+    short_half = a if is_longer_y else b
+    aspect_ratio = long_half / max(0.001, short_half)
 
-    if count >= 8:
-        if b >= a:
+    if count in (5, 6, 7):
+        # 1 central prong on each of the two long flanks
+        if is_longer_y:
+            side_points.extend([
+                ( a, 0.0,  1.0, 0.0),
+                (-a, 0.0, -1.0, 0.0),
+            ])
+        else:
             side_points.extend([
                 (0.0,  b, 0.0,  1.0),
                 (0.0, -b, 0.0, -1.0),
             ])
+    elif count >= 8:
+        if aspect_ratio >= 1.15:
+            # Elongated stone: 4 intermediate prongs along the two long flanks
+            off = long_half * 0.40
+            if is_longer_y:
+                side_points.extend([
+                    ( a,  off,  1.0, 0.0),
+                    ( a, -off,  1.0, 0.0),
+                    (-a,  off, -1.0, 0.0),
+                    (-a, -off, -1.0, 0.0),
+                ])
+                if count >= 10:
+                    # Extra central prongs on long flanks for 10 prongs
+                    side_points.extend([
+                        ( a, 0.0,  1.0, 0.0),
+                        (-a, 0.0, -1.0, 0.0),
+                    ])
+            else:
+                side_points.extend([
+                    ( off,  b, 0.0,  1.0),
+                    (-off,  b, 0.0,  1.0),
+                    ( off, -b, 0.0, -1.0),
+                    (-off, -b, 0.0, -1.0),
+                ])
+                if count >= 10:
+                    side_points.extend([
+                        (0.0,  b, 0.0,  1.0),
+                        (0.0, -b, 0.0, -1.0),
+                    ])
         else:
+            # Square or near-square: 1 prong on each of the 4 side midpoints
             side_points.extend([
-                ( a, 0.0,  1.0, 0.0),
-                (-a, 0.0, -1.0, 0.0),
+                ( a, 0.0,  1.0,  0.0),
+                (-a, 0.0, -1.0,  0.0),
+                (0.0,  b,  0.0,  1.0),
+                (0.0, -b,  0.0, -1.0),
             ])
 
     selected_points = corners + side_points
@@ -76,7 +106,7 @@ def get_rect_positions(
     positions = []
     for px, py, ux, uy in selected_points:
         is_corner = (abs(abs(ux) - _SQRT2_INV) < 0.01)
-        tip_override = "V_PRONG" if (is_sharp_square and is_corner and tip_type == "V_PRONG") else None
+        tip_override = "V_PRONG" if (is_sharp_square and is_corner and (auto_v_sharp or tip_type == "V_PRONG")) else None
 
         eff_tip = tip_override or tip_type
         if eff_tip == "V_PRONG":

@@ -12,7 +12,11 @@ from . import (
     ring,
     gems,
     cutters,
+    cutters_boolean,
     prongs,
+    materials,
+    workspace,
+    radial_array,
 )
 
 if _needs_reload:
@@ -22,14 +26,22 @@ if _needs_reload:
     ring = importlib.reload(ring)
     gems = importlib.reload(gems)
     cutters = importlib.reload(cutters)
+    cutters_boolean = importlib.reload(cutters_boolean)
     prongs = importlib.reload(prongs)
+    materials = importlib.reload(materials)
+    workspace = importlib.reload(workspace)
+    radial_array = importlib.reload(radial_array)
 
 modules = (
     units,
     ring,
     gems,
     cutters,
+    cutters_boolean,
     prongs,
+    materials,
+    workspace,
+    radial_array,
 )
 
 

@@ -53,6 +53,7 @@ class J3DComm_OT_add_prongs(Operator):
     subsurf_level:PRONG_PROPS["subsurf_level"] # type: ignore
     crease_val:   PRONG_PROPS["crease_val"]    # type: ignore
     use_symmetry: PRONG_PROPS["use_symmetry"]  # type: ignore
+    auto_v_sharp: PRONG_PROPS["auto_v_sharp"]  # type: ignore
 
     _SAVED_PROPS = SAVED_PROPS
 
@@ -183,6 +184,7 @@ class J3DComm_OT_readjust_prongs(Operator):
     subsurf_level:PRONG_PROPS["subsurf_level"] # type: ignore
     crease_val:   PRONG_PROPS["crease_val"]    # type: ignore
     use_symmetry: PRONG_PROPS["use_symmetry"]  # type: ignore
+    auto_v_sharp: PRONG_PROPS["auto_v_sharp"]  # type: ignore
 
     _SAVED_PROPS = SAVED_PROPS
 

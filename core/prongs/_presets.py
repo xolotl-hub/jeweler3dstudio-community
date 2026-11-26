@@ -16,7 +16,7 @@ TIP_TYPE_ITEMS = (
 
 def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
     """Returns optimal default prong parameters for a given gem cut and size."""
-    size_y = max(0.5, gem_dim.y)
+    size_y = max(0.5, getattr(gem_dim, "y", gem_dim[1] if hasattr(gem_dim, "__getitem__") else 1.0))
     gem_r  = size_y / 2.0
 
     if size_y <= 1.2:
@@ -51,7 +51,13 @@ def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
         "bump_scale":    bump,
         "use_symmetry":  False,
         "detalization":  16,
+        "auto_v_sharp":  False,
     }
+
+    size_x = max(0.5, getattr(gem_dim, "x", gem_dim[0] if hasattr(gem_dim, "__getitem__") else 1.0))
+    long_dim = max(size_x, size_y)
+    short_dim = min(size_x, size_y)
+    ratio = long_dim / max(0.001, short_dim)
 
     cut = cut_name.upper()
     if cut in {"PRINCESS", "SQUARE"}:
@@ -63,8 +69,13 @@ def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
             "tip_type": "DOME",
         })
     elif cut in {"OCTAGON", "EMERALD", "BAGUETTE"}:
+        num = 4
+        if long_dim >= 10.0 and ratio >= 1.35:
+            num = 8
+        elif long_dim >= 6.0 and ratio >= 1.25:
+            num = 6
         presets.update({
-            "number":        4,
+            "number":        num,
             "position_deg":  45.0,
             "girdle_offset": 0.0,
             "tip_type": "DOME",
@@ -75,6 +86,7 @@ def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
             "position_deg":  45.0,
             "girdle_offset": 0.0,
             "tip_type": "DOME",
+            "auto_v_sharp":  cut == "MARQUISE",  # Marquise tiene polos agudos
         })
     elif cut in {"PEAR", "HEART"}:
         presets.update({
@@ -82,6 +94,7 @@ def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
             "position_deg":  45.0,
             "girdle_offset": 0.0,
             "tip_type": "DOME",
+            "auto_v_sharp":  True,   # V-Prong auto en punto agudo
         })
     elif cut in {"TRILLION", "TRILLIANT", "TRIANGLE"}:
         presets.update({
@@ -89,6 +102,8 @@ def get_default_prong_presets(gem_dim, cut_name: str) -> dict:
             "position_deg":  60.0,
             "girdle_offset": -0.07,
             "tip_type": "DOME",
+            "auto_v_sharp":  True,
         })
+
 
     return presets

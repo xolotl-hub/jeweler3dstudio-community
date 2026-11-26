@@ -100,6 +100,30 @@ class J3DComm_OT_create_ring_profile(Operator, AddObjectHelper):
         default=0.8, min=0.0, max=1.0, step=5, precision=2
     )  # type: ignore
 
+    use_taper: BoolProperty(
+        name="Tapered / Graduated",
+        description="Modulate width and thickness along the ring (solitaire / cathedral / signet style)",
+        default=False
+    )  # type: ignore
+
+    width_top_mm: FloatProperty(
+        name="Top Width (mm)",
+        description="Ring band width at the top/head in mm",
+        default=2.0, min=0.5, max=30.0, step=10, precision=2
+    )  # type: ignore
+
+    height_top_mm: FloatProperty(
+        name="Top Thickness (mm)",
+        description="Ring thickness at the top/head in mm",
+        default=2.0, min=0.3, max=15.0, step=10, precision=2
+    )  # type: ignore
+
+    taper_exponent: FloatProperty(
+        name="Taper Shape",
+        description="1.0 = smooth cosine curve, >1.0 = transition concentrated near head",
+        default=1.0, min=0.2, max=4.0, step=10, precision=2
+    )  # type: ignore
+
     @classmethod
     def poll(cls, context: bpy.types.Context) -> bool:
         return context.mode == 'OBJECT'
@@ -118,6 +142,13 @@ class J3DComm_OT_create_ring_profile(Operator, AddObjectHelper):
         layout.separator()
         layout.prop(self, "width_mm")
         layout.prop(self, "height_mm")
+        layout.separator()
+        layout.prop(self, "use_taper")
+        if self.use_taper:
+            box_tap = layout.box()
+            box_tap.prop(self, "width_top_mm")
+            box_tap.prop(self, "height_top_mm")
+            box_tap.prop(self, "taper_exponent")
         layout.separator()
         layout.prop(self, "radial_segments")
         layout.prop(self, "profile_segments")
@@ -154,6 +185,10 @@ class J3DComm_OT_create_ring_profile(Operator, AddObjectHelper):
             n_ring=self.radial_segments,
             profile_segments=self.profile_segments,
             crease_value=self.crease_value if self.use_subsurf else 0.0,
+            use_taper=self.use_taper,
+            width_top_mm=self.width_top_mm,
+            height_top_mm=self.height_top_mm,
+            taper_exponent=self.taper_exponent,
         )
 
         obj = object_data_add(context, mesh, operator=self)
@@ -170,6 +205,10 @@ class J3DComm_OT_create_ring_profile(Operator, AddObjectHelper):
         obj["j3d_orientation"] = self.orientation
         obj["j3d_width_mm"] = self.width_mm
         obj["j3d_height_mm"] = self.height_mm
+        obj["j3d_use_taper"] = self.use_taper
+        obj["j3d_width_top_mm"] = self.width_top_mm
+        obj["j3d_height_top_mm"] = self.height_top_mm
+        obj["j3d_taper_exponent"] = self.taper_exponent
         obj["j3d_radial_segments"] = self.radial_segments
         obj["j3d_profile_segments"] = self.profile_segments
         obj["j3d_crease"] = self.crease_value

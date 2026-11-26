@@ -16,6 +16,7 @@ def get_heart_positions(
     user_angle_deg: float = 45.0,
     rad_prong: float = 0.25,
     tip_type: str = "DOME",
+    auto_v_sharp: bool = False,
 ) -> List[ProngPosition]:
     """Generates anatomically fitted prongs on lobes, flanks, and apex of a Heart gem."""
     a = max(0.2, dim_x / 2.0)
@@ -53,7 +54,7 @@ def get_heart_positions(
 
     positions = []
     for px, py, ux, uy, is_tip in raw_points:
-        tip_override = "V_PRONG" if (is_tip and tip_type == "V_PRONG") else None
+        tip_override = "V_PRONG" if (is_tip and (auto_v_sharp or tip_type == "V_PRONG")) else None
         eff_tip = tip_override or tip_type
 
         if eff_tip == "V_PRONG":

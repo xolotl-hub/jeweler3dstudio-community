@@ -49,28 +49,30 @@ def register_cutter_properties(update_callback, classes):
         setattr(bpy.types.Object, attr, prop)
 
     for cls in classes:
-        if hasattr(bpy.types, cls.__name__):
+        try:
+            if bpy.utils.is_registered(cls):
+                bpy.utils.unregister_class(cls)
+        except Exception:
             try:
-                bpy.utils.unregister_class(getattr(bpy.types, cls.__name__))
+                existing = getattr(bpy.types, cls.__name__, None)
+                if existing is not None:
+                    bpy.utils.unregister_class(existing)
             except Exception:
                 pass
-        try:
-            bpy.utils.register_class(cls)
-        except Exception:
-            pass
+        bpy.utils.register_class(cls)
 
 
 def unregister_cutter_properties(classes):
     """Unregister classes and remove property attributes from bpy.types.Object."""
     for cls in reversed(classes):
-        if hasattr(bpy.types, cls.__name__):
-            try:
-                bpy.utils.unregister_class(getattr(bpy.types, cls.__name__))
-            except Exception:
-                pass
-        else:
-            try:
+        try:
+            if bpy.utils.is_registered(cls):
                 bpy.utils.unregister_class(cls)
+        except Exception:
+            try:
+                existing = getattr(bpy.types, cls.__name__, None)
+                if existing is not None:
+                    bpy.utils.unregister_class(existing)
             except Exception:
                 pass
 

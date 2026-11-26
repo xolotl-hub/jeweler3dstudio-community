@@ -4,9 +4,10 @@ Dispatches adaptive prong placement calculations tailored to each of the 17 gem 
 Pure Python reference implementation.
 """
 
-_needs_reload = "_round" in locals()
+_needs_reload = "bpy" in locals()
 
 from typing import List
+import bpy
 from . import _round
 from . import _oval
 from . import _rect
@@ -43,6 +44,7 @@ def get_prong_positions(
     user_angle_deg: float = 45.0,
     rad_prong: float = 0.25,
     tip_type: str = "DOME",
+    auto_v_sharp: bool = False,
 ) -> List[ProngPosition]:
     """Calculates optimal prong coordinates and tangential Z-orientations for the given cut."""
     cut = (cut_name or "ROUND").upper()
@@ -54,27 +56,32 @@ def get_prong_positions(
     if cut in {"PRINCESS", "SQUARE", "EMERALD", "BAGUETTE", "RADIANT", "ASSCHER", "OCTAGON", "FLANDERS"}:
         return get_rect_positions(cut_name=cut, dim_x=dim_x, dim_y=dim_y, count=count,
                                   girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,
-                                  rad_prong=rad_prong, tip_type=tip_type)
+                                  rad_prong=rad_prong, tip_type=tip_type,
+                                  auto_v_sharp=auto_v_sharp)
 
     if cut in {"TRILLION", "TRILLIANT", "TRIANGLE"}:
         return get_trillion_positions(dim_x=dim_x, dim_y=dim_y, count=count,
                                       girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,
-                                      rad_prong=rad_prong, tip_type=tip_type)
+                                      rad_prong=rad_prong, tip_type=tip_type,
+                                      auto_v_sharp=auto_v_sharp)
 
     if cut == "HEART":
         return get_heart_positions(dim_x=dim_x, dim_y=dim_y, count=count,
                                    girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,
-                                   rad_prong=rad_prong, tip_type=tip_type)
+                                   rad_prong=rad_prong, tip_type=tip_type,
+                                   auto_v_sharp=auto_v_sharp)
 
     if cut == "PEAR":
         return get_pear_positions(dim_x=dim_x, dim_y=dim_y, count=count,
                                   girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,
-                                  rad_prong=rad_prong, tip_type=tip_type)
+                                  rad_prong=rad_prong, tip_type=tip_type,
+                                  auto_v_sharp=auto_v_sharp)
 
     if cut == "MARQUISE":
         return get_marquise_positions(dim_x=dim_x, dim_y=dim_y, count=count,
                                       girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,
-                                      rad_prong=rad_prong, tip_type=tip_type)
+                                      rad_prong=rad_prong, tip_type=tip_type,
+                                      auto_v_sharp=auto_v_sharp)
 
     return get_round_positions(dim_x=dim_x, dim_y=dim_y, count=count,
                                girdle_offset=girdle_offset, user_angle_deg=user_angle_deg,

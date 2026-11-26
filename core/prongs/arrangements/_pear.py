@@ -16,8 +16,14 @@ def get_pear_positions(
     user_angle_deg: float = 60.0,
     rad_prong: float = 0.25,
     tip_type: str = "V_PRONG",
+    auto_v_sharp: bool = False,
 ) -> List[ProngPosition]:
-    """Generates protective prongs on top apex and rounded base of a Pear cut gem."""
+    """Generates protective prongs on top apex and rounded base of a Pear cut gem.
+
+    When ``auto_v_sharp`` is True the sharp apex always gets a ``V_PRONG`` tip
+    regardless of the global ``tip_type``, while the rounded base prongs keep
+    the selected style.
+    """
     a = max(0.2, dim_x / 2.0)
     b = max(0.2, dim_y / 2.0)
 
@@ -43,7 +49,13 @@ def get_pear_positions(
 
     positions = []
     for px, py, ux, uy, is_apex in raw_points:
-        tip_override = "V_PRONG" if (is_apex and tip_type == "V_PRONG") else None
+        # Force V_PRONG on sharp vertex when auto mode is on
+        if auto_v_sharp and is_apex:
+            tip_override = "V_PRONG"
+        elif is_apex and tip_type == "V_PRONG":
+            tip_override = "V_PRONG"
+        else:
+            tip_override = None
         eff_tip = tip_override or tip_type
 
         if eff_tip == "V_PRONG":

@@ -160,7 +160,7 @@ def generate_prongs_bmesh(
     taper: float = 0.0, position_deg: float = 45.0,
     girdle_offset: float = 0.0, inward_deg: float = 3.0,
     use_symmetry: bool = False, symmetry_pivot_deg: float = 0.0,
-    detalization: int = 16, crease_val: float = 0.85,
+    detalization: int = 16, crease_val: float = 0.85, auto_v_sharp: bool = False,
 ) -> BMesh:
 
     """Generates the combined multi-prong BMesh adaptively distributed around the gem."""
@@ -169,14 +169,9 @@ def generate_prongs_bmesh(
     dim_y = getattr(gem_dim, "y", gem_dim[1] if hasattr(gem_dim, "__getitem__") else 1.0)
 
     positions = get_prong_positions(
-        cut_name=cut_name,
-        dim_x=dim_x,
-        dim_y=dim_y,
-        count=number,
-        girdle_offset=girdle_offset,
-        user_angle_deg=position_deg,
-        rad_prong=rad_prong,
-        tip_type=tip_type,
+        cut_name=cut_name, dim_x=dim_x, dim_y=dim_y, count=number,
+        girdle_offset=girdle_offset, user_angle_deg=position_deg,
+        rad_prong=rad_prong, tip_type=tip_type, auto_v_sharp=auto_v_sharp,
     )
 
     if not positions:

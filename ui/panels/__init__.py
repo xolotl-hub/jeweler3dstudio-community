@@ -6,6 +6,7 @@ _needs_reload = "bpy" in locals()
 
 import bpy
 from bpy.types import Panel, Context
+from . import _scene_props_helpers
 from . import scene_props
 from . import ring
 from . import gems
@@ -14,6 +15,7 @@ from . import cutters
 
 if _needs_reload:
     import importlib
+    _scene_props_helpers = importlib.reload(_scene_props_helpers)
     scene_props = importlib.reload(scene_props)
     ring = importlib.reload(ring)
     gems = importlib.reload(gems)
@@ -43,7 +45,6 @@ classes = (
 
 def register():
     scene_props.register()
-
     for cls in classes:
         if hasattr(bpy.types, cls.__name__):
             try:
@@ -58,15 +59,9 @@ def register():
 
 def unregister():
     for cls in reversed(classes):
-        if hasattr(bpy.types, cls.__name__):
-            try:
-                bpy.utils.unregister_class(getattr(bpy.types, cls.__name__))
-            except Exception as e:
-                print(f"[Jeweler 3D Community] Warning: Could not unregister {cls.__name__}: {e}")
-        else:
-            try:
-                bpy.utils.unregister_class(cls)
-            except Exception as e:
-                print(f"[Jeweler 3D Community] Warning: Could not unregister {cls.__name__}: {e}")
-
+        target = getattr(bpy.types, cls.__name__, cls)
+        try:
+            bpy.utils.unregister_class(target)
+        except Exception as e:
+            print(f"[Jeweler 3D Community] Warning: Could not unregister {cls.__name__}: {e}")
     scene_props.unregister()

@@ -59,7 +59,7 @@ def build_prongs_bm(op, gem):
         taper=op.taper, position_deg=op.position_deg,
         girdle_offset=op.girdle_offset, inward_deg=op.inward_deg,
         use_symmetry=op.use_symmetry, detalization=op.detalization,
-        crease_val=op.crease_val,
+        crease_val=op.crease_val, auto_v_sharp=getattr(op, "auto_v_sharp", False),
     )
 
 
@@ -68,6 +68,7 @@ SAVED_PROPS = (
     "position_deg", "girdle_offset", "inward_deg", "taper", "bump_scale",
     "claw_tip_dia", "claw_offset", "v_size", "v_wall", "v_depth",
     "detalization", "subsurf_level", "crease_val", "use_symmetry",
+    "auto_v_sharp",
 )
 
 
@@ -113,6 +114,11 @@ PRONG_PROPS = dict(
     subsurf_level= IntProperty(name="Subsurface Level",  default=2, min=0, max=6),
     crease_val   = FloatProperty(name="Crease",          default=0.85, min=0.0, max=1.0, step=5, precision=2),
     use_symmetry = BoolProperty(name="Use Symmetry",     default=False),
+    auto_v_sharp = BoolProperty(
+        name="V-Prong on Sharp Vertices",
+        description="Apply V-Prong to pointed tips of Pear, Marquise, Trillion, and Heart cuts",
+        default=False,
+    ),
 )
 
 
@@ -122,6 +128,7 @@ def draw_prong_params(op, layout):
     col.prop(op, "number")
     col.prop(op, "position_deg")
     col.prop(op, "use_symmetry")
+    col.prop(op, "auto_v_sharp")
     col.separator()
     col.prop(op, "tip_type")
     if op.tip_type == "DOME":
@@ -136,6 +143,11 @@ def draw_prong_params(op, layout):
     elif op.tip_type == "V_PRONG":
         box = col.box(); box.label(text="V-Prong Shape", icon='MOD_MIRROR')
         box.prop(op, "v_size"); box.prop(op, "v_wall"); box.prop(op, "v_depth")
+
+    if getattr(op, "auto_v_sharp", False) and op.tip_type != "V_PRONG":
+        box_v = col.box(); box_v.label(text="Sharp Tip V-Prong Shape", icon='MOD_MIRROR')
+        box_v.prop(op, "v_size"); box_v.prop(op, "v_wall"); box_v.prop(op, "v_depth")
+
     col.separator()
     col.prop(op, "z_top"); col.prop(op, "z_bottom"); col.prop(op, "taper")
     col.separator()

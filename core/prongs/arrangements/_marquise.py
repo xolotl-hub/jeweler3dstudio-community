@@ -16,8 +16,13 @@ def get_marquise_positions(
     user_angle_deg: float = 45.0,
     rad_prong: float = 0.25,
     tip_type: str = "V_PRONG",
+    auto_v_sharp: bool = False,
 ) -> List[ProngPosition]:
-    """Generates protective prongs on both polar tips and side curves of a Marquise gem."""
+    """Generates protective prongs on both polar tips and side curves of a Marquise gem.
+
+    When ``auto_v_sharp`` is True both polar tips always receive a ``V_PRONG``
+    regardless of the global ``tip_type``.
+    """
     a = max(0.2, dim_x / 2.0)
     b = max(0.2, dim_y / 2.0)
 
@@ -46,7 +51,12 @@ def get_marquise_positions(
 
     positions = []
     for px, py, ux, uy, is_tip in raw_points:
-        tip_override = "V_PRONG" if (is_tip and tip_type == "V_PRONG") else None
+        if auto_v_sharp and is_tip:
+            tip_override = "V_PRONG"
+        elif is_tip and tip_type == "V_PRONG":
+            tip_override = "V_PRONG"
+        else:
+            tip_override = None
         eff_tip = tip_override or tip_type
 
         if eff_tip == "V_PRONG":

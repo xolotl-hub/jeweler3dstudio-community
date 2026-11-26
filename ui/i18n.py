@@ -221,10 +221,8 @@ TRANSLATIONS_DICT: Dict[str, Dict[Tuple[str, str], str]] = {
     }
 }
 
-
 # Add alias for 'es' locale
 TRANSLATIONS_DICT["es"] = TRANSLATIONS_DICT["es_ES"]
-
 
 def register():
     """Register the translation catalog with Blender."""
@@ -232,7 +230,6 @@ def register():
         bpy.app.translations.register(__name__, TRANSLATIONS_DICT)
     except Exception as e:
         print(f"[Jeweler 3D i18n] Warning during register: {e}")
-
 
 def unregister():
     """Unregister the translation catalog when disabling the extension."""

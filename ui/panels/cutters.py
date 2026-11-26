@@ -28,12 +28,8 @@ class VIEW3D_PT_j3d_community_sub_cutter_seat(Panel):
     bl_options = {'DEFAULT_CLOSED'}
 
     def draw(self, context: Context) -> None:
-        layout = self.layout
-        col = layout.column(align=True)
+        col = self.layout.column(align=True)
         col.operator("j3d_community.add_cutter_to_gem", icon='ADD', text="Add Cutter to Gem")
 
 
-classes = (
-    VIEW3D_PT_j3d_community_cutters,
-    VIEW3D_PT_j3d_community_sub_cutter_seat,
-)
+classes = (VIEW3D_PT_j3d_community_cutters, VIEW3D_PT_j3d_community_sub_cutter_seat)

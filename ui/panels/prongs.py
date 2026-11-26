@@ -43,14 +43,12 @@ class VIEW3D_PT_j3d_community_sub_prongs(Panel):
                     for s in prong_children:
                         slot = int(s.get("j3d_prong_slot", 0)) + 1
                         tip = s.get("j3d_p_tip_type", "DOME")
-                        row = box.row()
-                        row.label(text=f"  Set {slot}: {s.name} ({tip})")
+                        box.row().label(text=f"  Set {slot}: {s.name} ({tip})")
         else:
             col = layout.column(align=True)
             col.enabled = False
             col.operator("j3d_community.add_prongs", text="Add Prongs", icon='ADD')
-            box = layout.box()
-            box.label(text="Select a gem to enable", icon='INFO')
+            layout.box().label(text="Select a gem to enable", icon='INFO')
 
 classes = (
     VIEW3D_PT_j3d_community_sub_prongs,

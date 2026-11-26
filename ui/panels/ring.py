@@ -118,6 +118,14 @@ class VIEW3D_PT_j3d_community_sub_profile(Panel):
         col.prop(j3d, "ring_width", text="Width (mm)")
         col.prop(j3d, "ring_height", text="Thickness (mm)")
 
+        col.prop(j3d, "ring_use_taper", text="Tapered / Graduated")
+        if j3d.ring_use_taper:
+            box_t = col.box()
+            box_c = box_t.column(align=True)
+            box_c.prop(j3d, "ring_width_top", text="Top Width (mm)")
+            box_c.prop(j3d, "ring_height_top", text="Top Thick (mm)")
+            box_c.prop(j3d, "ring_taper_exponent", text="Taper Curve")
+
         col.separator()
         row_res = col.row(align=True)
         row_res.prop(j3d, "ring_radial_segments", text="Radial Segments")
@@ -141,6 +149,10 @@ class VIEW3D_PT_j3d_community_sub_profile(Panel):
         op.orientation = j3d.ring_orientation
         op.width_mm = j3d.ring_width
         op.height_mm = j3d.ring_height
+        op.use_taper = j3d.ring_use_taper
+        op.width_top_mm = j3d.ring_width_top
+        op.height_top_mm = j3d.ring_height_top
+        op.taper_exponent = j3d.ring_taper_exponent
         op.radial_segments = j3d.ring_radial_segments
         op.profile_segments = j3d.ring_profile_segments
         op.use_subsurf = j3d.ring_use_subsurf

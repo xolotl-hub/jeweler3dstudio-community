@@ -5,10 +5,7 @@ Jeweler 3D Community - Core Prongs Package
 _needs_reload = "bpy" in locals()
 import bpy
 from ._presets import TIP_TYPE_ITEMS, get_default_prong_presets
-from ._single import (
-    create_single_prong,
-    generate_prongs_bmesh,
-)
+from ._single import create_single_prong, generate_prongs_bmesh
 from .arrangements import get_prong_positions
 from ._operator_single import J3DComm_OT_add_prongs, J3DComm_OT_readjust_prongs
 
@@ -30,10 +27,7 @@ if _needs_reload:
     J3DComm_OT_add_prongs      = _operator_single.J3DComm_OT_add_prongs
     J3DComm_OT_readjust_prongs = _operator_single.J3DComm_OT_readjust_prongs
 
-classes = (
-    J3DComm_OT_add_prongs,
-    J3DComm_OT_readjust_prongs,
-)
+classes = (J3DComm_OT_add_prongs, J3DComm_OT_readjust_prongs)
 
 
 def register() -> None:

@@ -54,16 +54,24 @@ def create_ring_profile_mesh(
     n_ring: int = 16,
     profile_segments: int = 2,
     crease_value: float = 0.8,
+    use_taper: bool = False,
+    width_top_mm: Optional[float] = None,
+    height_top_mm: Optional[float] = None,
+    taper_exponent: float = 1.0,
 ) -> bpy.types.Mesh:
     """Generate the complete 3D mesh by sweeping the cross-section
     around the inner circle (radius = US ring size diameter / 2).
 
     inner_radius_mm : inner radius defining the US ring size at the finger surface.
-    width_mm        : band width along the finger axis.
-    height_mm       : radial metal thickness extending outward.
+    width_mm        : band width along finger axis at bottom/base (or uniform if not tapered).
+    height_mm       : radial metal thickness at bottom/base (or uniform if not tapered).
     n_ring          : number of radial divisions around the ring.
     profile_segments: subdivision resolution for curved profile sections.
     crease_value    : crease (Shift+E) assigned to longitudinal edges at sharp corners.
+    use_taper       : if True, modulates width and thickness smoothly from top to bottom.
+    width_top_mm    : band width at the top/head of the ring.
+    height_top_mm   : radial metal thickness at the top/head of the ring.
+    taper_exponent  : curvature factor for the taper transition (1.0 = smooth cosine).
     """
     profile_fn = _PROFILE_FNS.get(profile_key, _make_profile_media_cana)
     try:
@@ -78,16 +86,33 @@ def create_ring_profile_mesh(
     if crease_value > 0.0:
         crease_layer = bm.edges.layers.float.get('crease_edge') or bm.edges.layers.float.new('crease_edge')
 
+    w_top = width_top_mm if (use_taper and width_top_mm is not None) else width_mm
+    h_top = height_top_mm if (use_taper and height_top_mm is not None) else height_mm
+
     # Generar todos los vertices: n_ring x M
     verts: List[List] = []
     for ring_i in range(n_ring):
         theta = 2.0 * math.pi * ring_i / n_ring
         cos_t = math.cos(theta)
         sin_t = math.sin(theta)
+
+        if use_taper:
+            # Distancia angular minima al cenit superior (theta = pi / 2)
+            d_theta = abs((theta - math.pi * 0.5 + math.pi) % (2.0 * math.pi) - math.pi)
+            phi = d_theta / math.pi  # 0.0 en Top, 1.0 en Bottom
+            t = (1.0 - math.cos(phi * math.pi)) * 0.5
+            if abs(taper_exponent - 1.0) > 0.01:
+                t = max(0.0, min(1.0, t)) ** max(0.05, taper_exponent)
+            eff_w = w_top * (1.0 - t) + width_mm * t
+            eff_h = h_top * (1.0 - t) + height_mm * t
+        else:
+            eff_w = width_mm
+            eff_h = height_mm
+
         ring_row = []
         for (u_norm, v_norm) in profile_pts:
-            r = inner_radius_mm + u_norm * height_mm
-            z = v_norm * width_mm
+            r = inner_radius_mm + u_norm * eff_h
+            z = v_norm * eff_w
             ring_row.append(bm.verts.new((r * cos_t, r * sin_t, z)))
         verts.append(ring_row)
 

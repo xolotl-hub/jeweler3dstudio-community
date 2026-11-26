@@ -21,16 +21,16 @@ from .cutters_outlines import (
     CUTTER_GIRDLE_BOT_RATIO, CUTTER_SEAT_RATIO, CUTTER_DEPTH_RATIO,
     CUTTER_R_TABLE, CUTTER_R_GIRDLE, CUTTER_R_HOLE, get_cut_outline,
 )
-from .cutters_ops import (
+from .cutters_ops import J3DComm_OT_add_cutter_to_gem
+from .cutters_props import OBJECT_CUTTER_PROPS, register_cutter_properties, unregister_cutter_properties
+from .cutters_boolean import (
+    J3DComm_OT_apply_cutters_boolean, J3DComm_OT_toggle_cutters_visibility,
+    apply_cutters_difference, find_target_metal, get_candidate_cutters,
+)
+
+classes = (
     J3DComm_OT_add_cutter_to_gem,
 )
-from .cutters_props import (
-    OBJECT_CUTTER_PROPS, register_cutter_properties, unregister_cutter_properties,
-)
-
-classes = (J3DComm_OT_add_cutter_to_gem,)
-
-
 
 # -- Constructor de BMesh para Cortadores -----------------------------------------
 

@@ -3,9 +3,10 @@ Jeweler 3D Community - Gem Topology Data Subpackage
 Exports GEM_MESH_DATA (17 luxury cuts) assembled from per-family modules.
 """
 
-_needs_reload = "_stepped" in locals()
+_needs_reload = "bpy" in locals()
 
 from typing import Dict, Any
+import bpy
 
 from . import _stepped, _fancy, _octagon, _round, _trillion
 

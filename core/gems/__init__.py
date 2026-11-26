@@ -16,11 +16,12 @@ from ._constants import (
     STONE_ITEMS,
     CUT_VOLUME_FACTORS,
 )
-from ._sizes_data import CUT_COMMERCIAL_SIZES
+from ._sizes_data import CUT_COMMERCIAL_SIZES, ELONGATED_CUTS
 from ._sizes import (
     GLOBAL_COMMERCIAL_SIZES,
     get_gem_size_preset_items,
     get_effective_gem_size,
+    get_effective_gem_dim_y,
 )
 from ._previews import (
     _preview_collections,
